@@ -11,10 +11,10 @@ from sklearn.model_selection import KFold
 
 from calibration.common.straightline import straightness
 from calibration.zhangOpenCV import ZhangOpenCV
-from straightness_calibration.claus_plumbline import ClausPlumbline
+from straightness.claus_plumbline import ClausPlumbline
 from experiments.straightline.line_extract.laserline import extract_from_images
 from experiments.straightline.runs.synthetic_straightness_exp import select_reference_lines
-from straightness_calibration.straightness_correction import JointStraightnessCorrection
+from straightness.straightness_correction import JointStraightnessCorrection
 
 
 def wang_division(lines, center, scale):

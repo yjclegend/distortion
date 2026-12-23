@@ -9,7 +9,7 @@ import numpy as np
 from experiments.straightline.line_extract.laserline import extract_from_images
 from experiments.straightline.runs.correct_image import correct_image_full_fov_no_interp
 from experiments.straightline.runs.synthetic_straightness_exp import select_reference_lines
-from straightness_calibration.straightness_correction import (
+from straightness.straightness_correction import (
     JointStraightnessCorrection, StraightnessCorrection,
 )
 

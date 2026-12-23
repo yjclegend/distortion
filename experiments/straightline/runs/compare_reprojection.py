@@ -11,11 +11,11 @@ import numpy as np
 
 from calibration.dc.base_model import DistortionCorrection
 from calibration.dc.metric.regression_dc import U_RFM_DC  # Legacy __main__ pickle name.
-from straightness_calibration.claus_plumbline import ClausPlumbline
+from straightness.claus_plumbline import ClausPlumbline
 from experiments.straightline.line_extract.laserline import extract_from_images
 from experiments.straightline.runs.compare_straightness import thin, wang_division
 from experiments.straightline.runs.synthetic_straightness_exp import select_reference_lines
-from straightness_calibration.straightness_correction import JointStraightnessCorrection
+from straightness.straightness_correction import JointStraightnessCorrection
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt

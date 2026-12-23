@@ -13,7 +13,7 @@ from experiments.straightline.line_extract.laserline import extract_from_images
 from experiments.straightline.runs.compare_reprojection import detect_grids
 from experiments.straightline.runs.compare_straightness import thin
 from experiments.straightline.runs.synthetic_straightness_exp import select_reference_lines
-from straightness_calibration.straightness_correction import JointStraightnessCorrection
+from straightness.straightness_correction import JointStraightnessCorrection
 
 
 def main():

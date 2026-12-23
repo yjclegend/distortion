@@ -8,7 +8,7 @@ import numpy as np
 
 from calibration.common.straightline import straightness
 from experiments.straightline.runs.synthetic_exp import LineDCTest
-from straightness_calibration.straightness_correction import JointStraightnessCorrection
+from straightness.straightness_correction import JointStraightnessCorrection
 
 
 CASES = (

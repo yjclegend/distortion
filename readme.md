@@ -12,8 +12,9 @@ python -m pip install -e .
 
 The release was checked with Python 3.14, NumPy 2.5.3, OpenCV 5.0.0, SciPy 1.18.1, scikit-learn 1.9.1, and Matplotlib 3.11.2. Saved historical calibration checkpoints are Python pickles; load only the supplied trusted files. They may emit scikit-learn version warnings. Timing depends on hardware, solver and BLAS configuration.
 
-- `packages/metric/src/metric_calibration`: metric polynomial and rational maps, reverse-map fitting, and resampling. The accompanying `calibration` namespace retains historical checkpoint compatibility and shared simulation utilities.
-- `packages/straightness/src/straightness_calibration`: endpoint-anchored joint fitting and the Claus--Fitzgibbon baseline.
+- `packages/calibration/src/metric_calibration`: metric polynomial and rational maps, reverse-map fitting, and resampling.
+- `packages/calibration/src/straightness`: endpoint-anchored joint fitting and the Claus--Fitzgibbon baseline.
+- `packages/calibration/src/calibration`: historical checkpoint compatibility and shared simulation utilities.
 - `experiments/straightline`: extraction, synthetic sweeps, real-image comparisons, rendering, and diagnostics. `experiments/plots` builds publication plots from experiment results.
 
 ## Reproduce the current paper
@@ -51,3 +52,13 @@ Synthetic trials regenerate observations, so reruns can differ numerically from 
 - `datasets/models`: historical checkpoints for conventional straightness and the previous metric comparisons. The geometric Zhang baseline is refitted by the experiment script.
 
 Generated results go to `outputs/` and are not required as inputs.
+
+## Previous metric paper
+
+The original metric-paper scripts are preserved at their historical paths under `experiments/`. Some expect the original directory layout and saved models; the installation and reproduction commands above target the straightness paper.
+
+```sh
+python -m experiments.decoupled.reproduce_fig12
+```
+
+This standalone reconstruction compares conventional calibration and the saved metric RFM on the 18 C1 views. It reproduces the qualitative ranking, not the exact published Fig. 12 values. Outputs are saved under `outputs/results/fig12_reproduction/`.
