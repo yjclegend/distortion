@@ -1,82 +1,53 @@
-# Distortion Correction: Reproduction Guide
+# Lens distortion correction: reproducibility package
 
-This repository provides tools and experiments for camera distortion correction using rational function model (RFM). The codebase includes synthetic experiments, model training, and image correction scripts.
+This project reproduces the synthetic and real-image evaluations for the endpoint-anchored straightness estimator. Run the commands below from this repository's root. The older repository code is retained for historical reference; the commands below use the packaged implementations.
 
-## Setup
+## Install
 
-1. **Clone the repository**
-
-```bash
-git clone <git@github.com:yjclegend/distortion.git>
-cd distortion
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
 ```
 
-2. **Install dependencies**
+The release was checked with Python 3.14, NumPy 2.5.3, OpenCV 5.0.0, SciPy 1.18.1, scikit-learn 1.9.1, and Matplotlib 3.11.2. Saved historical calibration checkpoints are Python pickles; load only the supplied trusted files. They may emit scikit-learn version warnings. Timing depends on hardware, solver and BLAS configuration.
 
-Install all required Python libraries using the provided `requirements.txt`:
+- `packages/metric/src/metric_calibration`: metric polynomial and rational maps, reverse-map fitting, and resampling. The accompanying `calibration` namespace retains historical checkpoint compatibility and shared simulation utilities.
+- `packages/straightness/src/straightness_calibration`: endpoint-anchored joint fitting and the Claus--Fitzgibbon baseline.
+- `experiments/straightline`: extraction, synthetic sweeps, real-image comparisons, rendering, and diagnostics. `experiments/plots` builds publication plots from experiment results.
 
-```bash
-pip install -r requirements.txt
+## Reproduce the current paper
+
+```sh
+# Synthetic sensitivity, including held-out NSE and homography-aligned grid RMSE.
+python -m experiments.straightline.runs.synthetic_straightness_exp all --repeats 5
+python experiments/plots/plot_synthetic.py --out-dir outputs/figures/synthetic
+
+# Held-out straightness: five matched laser folds, plus the saved scene traces.
+python -m experiments.straightline.runs.compare_straightness --scene-lines datasets/features/scene_training_lines.npz
+python experiments/plots/plot_straightness.py
+
+# Real geometric accuracy and the four-method paper plot.
+python -m experiments.straightline.runs.compare_reprojection
+
+# Forward laser rendering and reverse laser, scene, and metric rendering.
+python -m experiments.straightline.runs.render_comparison
+
+# Complementary full-density accuracy and fit timing (several minutes).
+python -m experiments.straightline.runs.diagnose.compare_laser_density
+
+# Paired algebraic/geometric objective comparison across all synthetic sweeps.
+python -m experiments.straightline.runs.diagnose.compare_residual_sweeps all
 ```
 
-## Synthetic Experiments
+Synthetic trials regenerate observations, so reruns can differ numerically from the paper. They use the documented settings, not the original random draws. Use a single case such as `noise --repeats 1` to smoke-test the synthetic runner. The real geometry experiment scores all 88 corners after fitting the per-view homography to those same corners; the conventional baseline is calibrated on those same 18 views. See the manuscript for the distinction between fitting, scoring, and rendering.
 
-The script `experiments/model_robustness.py` contains several synthetic experiments to evaluate model robustness. To run a specific experiment, uncomment the corresponding function call in the `__main__` section at the bottom of the file. For example:
+## Data
 
-```python
-if __name__ == "__main__":
-    tb = DC_TestBench()
-    tb.case_k()  # Uncomment to run the 'k' parameter experiment
-```
+- `datasets/straightline/laser1`: raw laser captures used for fitting and cross-validation.
+- `datasets/straightline/scenelines`: raw roof, stairs, furniture, and building captures; the excluded scene group is not bundled.
+- `datasets/features/scene_training_lines.npz`: exact retained scene traces used by the comparisons, so rerunning feature selection is not required. The curved-edge extractor can be run separately with `python -m experiments.straightline.line_extract.curved_edges --help`.
+- `datasets/decoupled/laptop`: raw checkerboards and outdoor views. `8x11_2` supplies the 18 geometric evaluation views; `46x30.jpg` is the metric reference capture.
+- `datasets/models`: historical checkpoints for conventional straightness and the previous metric comparisons. The geometric Zhang baseline is refitted by the experiment script.
 
-Then run:
-
-```bash
-python experiments/model_robustness.py
-```
-
-
-## Model Estimation (RFM)
-
-To estimate a distortion correction model (RFM), use a sample image from `data/`. The model parameters will be saved to `saved_model/` by default. To estimate the reverse model, set `reverse=True` in the training function.
-
-**Important:** The model parameters used for distortion correction must be loaded from the same camera (i.e., with identical intrinsics) as the images to be corrected. Using mismatched models and images may result in incorrect correction.
-
-Sample code for RFM model training is provided in the `__main__` section of `distortion_correction/metric/regression_dc.py` (see the `train_decoupled` function and its usage).
-
-## Image Correction
-
-- **Forward Correction:**
-  - Use `experiments/correct_forward.py` to correct distortion in the forward direction.
-  - The script loads a pre-trained model and applies correction to a sample image. The output is saved as `image_output.png`.
-
-- **Backward Correction (Inverse):**
-  - Use `experiments/correct_with_interp.py` to apply inverse correction.
-  - The script loads a reverse model and saves the corrected image as `image_output_inverse.png`.
-
-## Directory Structure
-
-- `data/` — Sample images for training and testing
-- `saved_model/` — Saved model parameters
-- `experiments/` — Scripts for experiments and image correction
-- `distortion_correction/` — Core model and metric implementations
-- `requirements.txt` — Python dependencies
-
-## Camera Calibration and Sample Images
-
-The sample chessboard pattern image and scene images provided in `data/` are all captured by the same camera. If you wish to calibrate your own camera:
-
-1. Capture a chessboard pattern image using your camera. Place the chessboard so that it covers as much of the field of view (FOV) as possible.
-2. Use the `train_decoupled` method in `distortion_correction/metric/regression_dc.py` to estimate the distortion correction model from your chessboard image.
-3. Once the model is estimated, you can use it to correct all images captured by this camera.
-4. For image correction, use the scripts `experiments/correct_forward.py` and `experiments/correct_with_interp.py` as described above.
-
-## Notes
-
-- Ensure all dependencies are installed before running any scripts.
-- For custom experiments, modify or extend the provided scripts as needed.
-- Results and models are saved in the respective output directories by default.
-
----
-
-For any issues or questions, please refer to the code comments or open an issue in the repository.
+Generated results go to `outputs/` and are not required as inputs.

@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "distortion-reproduction"
+version = "0.1.0"
+description = "Reproduction code for endpoint-anchored lens distortion correction"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "opencv-python", "scikit-learn", "matplotlib", "Pillow"]
+
+[tool.setuptools.packages.find]
+where = ["packages/metric/src", "packages/straightness/src"]

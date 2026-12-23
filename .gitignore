@@ -26,6 +26,14 @@ __pycache__/
 *.bak
 
 **/.DS_Store
-image_output_inverse.png
+/data
+/outputs/
+/saved_model
 
-image_output.png
+
+!/datasets/**/
+!/datasets/**/*.jpg
+!/datasets/**/*.png
+# !/datasets/**/*.bmp
+# !/datasets/**/*.npz
+# !/datasets/**/*.pkl
